@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>妈妈的机票 · Mom's Flight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:       #1a1612;
+    --ink-soft:  #4a4038;
+    --paper:     #f5efe3;
+    --paper-2:   #ece4d3;
+    --card:      #fffaf0;
+    --red:       #c8372d;
+    --green:     #2d7a3a;
+    --amber:     #c4943c;
+    --rule:      #d8ceb8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Noto Sans SC", system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100%;
+  }
+  body[data-lang="en"] {
+    font-family: "Fraunces", "Noto Sans SC", system-ui, serif;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(200,55,45,0.04) 0, transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(196,148,60,0.05) 0, transparent 40%);
+  }
+
+  .wrap { max-width: 780px; margin: 0 auto; padding: 24px 20px 80px; }
+
+  /* ---------- top utility bar ---------- */
+  .util {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    font-size: 13px;
+  }
+  .lang-toggle {
+    display: inline-flex;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .lang-toggle button {
+    background: transparent;
+    border: none;
+    padding: 4px 12px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    color: var(--ink);
+    transition: background 0.15s;
+  }
+  .lang-toggle button.on { background: var(--ink); color: var(--paper); }
+  .refresh-link {
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--ink-soft);
+    transition: color 0.15s;
+  }
+  .refresh-link:hover { color: var(--red); border-color: var(--red); }
+
+  /* ---------- header ---------- */
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 18px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  header::after {
+    content: ""; position: absolute;
+    left: 0; right: 0; bottom: -6px;
+    height: 1px; background: var(--ink);
+  }
+  .masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: "Noto Serif SC", serif;
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  body[data-lang="en"] .masthead { font-family: "Fraunces", serif; }
+  h1 {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 900;
+    font-size: clamp(32px, 6vw, 48px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  body[data-lang="en"] h1 { font-family: "Fraunces", serif; }
+  h1 .arrow { display: inline-block; margin: 0 8px; color: var(--red); }
+  .subtitle {
+    font-family: "Noto Serif SC", serif;
+    font-size: 16px;
+    color: var(--ink-soft);
+    margin-top: 10px;
+    font-weight: 500;
+  }
+  body[data-lang="en"] .subtitle { font-family: "Fraunces", serif; font-style: italic; }
+
+  /* ---------- verdict card ---------- */
+  .verdict {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 28px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .verdict.level-good    { background: #eaf3ec; border-color: var(--green); box-shadow: 4px 4px 0 var(--green); }
+  .verdict.level-okay    { background: #faf2dd; border-color: var(--amber); box-shadow: 4px 4px 0 var(--amber); }
+  .verdict.level-high    { background: #fbe8e6; border-color: var(--red);   box-shadow: 4px 4px 0 var(--red); }
+  .verdict.level-unknown { background: var(--paper-2); }
+
+  .verdict .tag {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+  .verdict .label {
+    font-family: "Noto Serif SC", serif;
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  body[data-lang="en"] .verdict .label { font-family: "Fraunces", serif; }
+  .verdict.level-good    .label { color: var(--green); }
+  .verdict.level-okay    .label { color: var(--amber); }
+  .verdict.level-high    .label { color: var(--red); }
+  .verdict .detail { color: var(--ink-soft); font-size: 16px; }
+
+  .price-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--rule);
+  }
+  .price-block .cell .lbl {
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+  .price-block .cell .val {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 700;
+    font-size: 28px;
+    font-variant-numeric: tabular-nums;
+  }
+  body[data-lang="en"] .price-block .cell .val { font-family: "Fraunces", serif; }
+  .price-block .cell .sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  /* ---------- sections ---------- */
+  section { margin-bottom: 32px; }
+  .section-title {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 700;
+    font-size: 22px;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  body[data-lang="en"] .section-title { font-family: "Fraunces", serif; }
+  .section-title::before {
+    content: ""; width: 8px; height: 22px; background: var(--red); display: inline-block;
+  }
+
+  .hero-flight {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 22px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: center;
+  }
+  .hero-flight .meta .route {
+    font-family: "Noto Serif SC", serif;
+    font-size: 24px; font-weight: 700; margin-bottom: 6px;
+  }
+  body[data-lang="en"] .hero-flight .meta .route { font-family: "Fraunces", serif; }
+  .hero-flight .meta .dates { color: var(--ink-soft); font-size: 15px; margin-bottom: 4px; }
+  .hero-flight .meta .info  { color: var(--ink-soft); font-size: 14px; }
+  .hero-flight .big-price { text-align: right; }
+  .hero-flight .big-price .p {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 900; font-size: 36px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1; color: var(--red);
+  }
+  body[data-lang="en"] .hero-flight .big-price .p { font-family: "Fraunces", serif; }
+  .hero-flight .big-price .sub { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+
+  .date-list {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1fr;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--rule);
+    align-items: center;
+    font-size: 15px;
+  }
+  .row:last-child { border-bottom: none; }
+  .row .dt { font-weight: 500; }
+  .row .ai { color: var(--ink-soft); font-size: 14px; }
+  .row .pr {
+    text-align: right;
+    font-family: "Noto Serif SC", serif;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  body[data-lang="en"] .row .pr { font-family: "Fraunces", serif; }
+  .row.is-min { background: #fbe8e6; }
+  .row.is-min .pr { color: var(--red); }
+  .row.is-min .dt::after { content: " ★"; color: var(--red); }
+
+  .chart-box { background: var(--card); border: 1px solid var(--rule); border-radius: 4px; padding: 20px; }
+  svg.trend { width: 100%; height: 180px; display: block; }
+  svg.trend path.line { fill: none; stroke: var(--red); stroke-width: 2.5; stroke-linejoin: round; }
+  svg.trend path.fill { fill: rgba(200,55,45,0.08); }
+  svg.trend .axis { stroke: var(--rule); stroke-width: 1; }
+  svg.trend text { fill: var(--ink-soft); font-size: 11px; font-family: inherit; }
+
+  footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+  footer .stamp {
+    display: inline-block;
+    border: 2px solid var(--red); color: var(--red);
+    padding: 4px 12px;
+    font-family: "Noto Serif SC", serif;
+    font-weight: 700; letter-spacing: 0.15em;
+    transform: rotate(-2deg); margin-bottom: 12px;
+  }
+  body[data-lang="en"] footer .stamp { font-family: "Fraunces", serif; }
+
+  .loading, .error {
+    padding: 40px 20px; text-align: center;
+    color: var(--ink-soft);
+    background: var(--card);
+    border: 1px dashed var(--rule);
+    border-radius: 4px;
+  }
+  .error { color: var(--red); border-color: var(--red); }
+
+  @media (max-width: 520px) {
+    .price-block { grid-template-columns: 1fr; }
+    .hero-flight { grid-template-columns: 1fr; text-align: left; }
+    .hero-flight .big-price { text-align: left; }
+    .row { grid-template-columns: 1.5fr 1fr; }
+    .row .ai { display: none; }
+  }
+</style>
+</head>
+<body data-lang="zh">
+  <div class="wrap">
+    <div class="util">
+      <a class="refresh-link" id="refresh-link" href="#" target="_blank" rel="noopener"
+         data-zh="🔄 立即更新" data-en="🔄 Update now">🔄 立即更新</a>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button data-set-lang="zh" class="on">中</button>
+        <button data-set-lang="en">EN</button>
+      </div>
+    </div>
+
+    <header>
+      <div class="masthead">
+        <span data-zh="妈妈专属 · 每日更新" data-en="For Mom · Updated Daily">妈妈专属 · 每日更新</span>
+        <span id="today-date"></span>
+      </div>
+      <h1>
+        <span data-zh="墨尔本" data-en="Melbourne">墨尔本</span>
+        <span class="arrow">✈</span>
+        <span data-zh="昆明" data-en="Kunming">昆明</span>
+      </h1>
+      <div class="subtitle"
+           data-zh="机票价格追踪 · 每天自动检查"
+           data-en="Flight price tracker · checked automatically twice a day">
+        机票价格追踪 · 每天自动检查
+      </div>
+    </header>
+
+    <main id="content">
+      <div class="loading" data-zh="正在加载最新价格……" data-en="Loading latest prices…">正在加载最新价格……</div>
+    </main>
+
+    <footer>
+      <div class="stamp" data-zh="妈妈专属" data-en="For Mom">妈妈专属</div>
+      <div data-zh="数据来源：Amadeus · 价格仅供参考，以航空公司实际售价为准"
+           data-en="Source: Amadeus · Indicative prices only — confirm with the airline before booking">
+        数据来源：Amadeus · 价格仅供参考，以航空公司实际售价为准
+      </div>
+      <div id="updated-at" style="margin-top:6px"></div>
+    </footer>
+  </div>
+
+<script>
+(function () {
+  // ----------------------------------------------------------------
+  // i18n
+  // ----------------------------------------------------------------
+  const STORAGE_KEY = 'flight-watcher-lang';
+  const initialLang = (() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch (_) { /* private mode etc. */ }
+    return 'zh';
+  })();
+
+  const T = {
+    zh: {
+      verdictTag: '今 · 日 · 建 · 议',
+      todayLowest: '今天最低价',
+      avg30: '最近30天平均',
+      noAvg: '数据积累中',
+      approx: (s) => `约 ${s}`,
+      cheapest: '最便宜的这一班',
+      depart: (d) => `${d} 出发`,
+      returnLine: (d, days) => `返程：${d}（共 ${days} 天）`,
+      direct: '直飞',
+      stops: (n) => `${n} 次转机`,
+      duration: (h, m) => `${h}小时${m ? m + '分' : ''}`,
+      allDates: '所有出发日期的最低价',
+      trend: '最近价格走势',
+      lastUpdated: (s) => `最后更新：${s}`,
+      noData: '暂时还没有数据 — 系统会在今晚第一次运行后开始收集价格',
+      noFlights: '今天没有找到任何航班，请明天再来',
+      verdicts: {
+        good:    { label: '好价格，建议购买！', detail: '今天的价格明显低于最近平均水平' },
+        okay:    { label: '价格适中，可以再观察', detail: '今天的价格在最近平均水平附近' },
+        high:    { label: '价格偏高，建议再等等', detail: '今天的价格高于最近平均水平' },
+        unknown: { label: '数据还在收集中', detail: '再等几天就能判断价格是高是低了' },
+      },
+      formatDate: (iso) => {
+        const d = new Date(iso + 'T00:00:00');
+        const wd = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+        return `${d.getMonth() + 1}月${d.getDate()}日 ${wd}`;
+      },
+      formatDateTime: (iso) => new Date(iso).toLocaleString('zh-CN', { dateStyle: 'long', timeStyle: 'short' }),
+      todayHeader: () => new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }),
+      currencyAUD: (n) => new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 }).format(n),
+      currencyCNY: (n) => new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY', maximumFractionDigits: 0 }).format(n),
+    },
+    en: {
+      verdictTag: 'T · O · D · A · Y',
+      todayLowest: "Today's lowest",
+      avg30: '30-day average',
+      noAvg: 'Building history',
+      approx: (s) => `≈ ${s}`,
+      cheapest: 'Cheapest flight',
+      depart: (d) => `Depart ${d}`,
+      returnLine: (d, days) => `Return ${d} · ${days}-day trip`,
+      direct: 'Direct',
+      stops: (n) => n === 1 ? '1 stop' : `${n} stops`,
+      duration: (h, m) => `${h}h ${m ? m + 'm' : ''}`.trim(),
+      allDates: 'Lowest price by departure date',
+      trend: 'Recent price trend',
+      lastUpdated: (s) => `Last updated ${s}`,
+      noData: 'No data yet — the first run happens after the daily scheduler fires',
+      noFlights: 'No flights returned today, check back tomorrow',
+      verdicts: {
+        good:    { label: 'Great price — buy now!',     detail: "Today's price is well below recent average" },
+        okay:    { label: 'Average — keep watching',    detail: "Today's price is near the recent average" },
+        high:    { label: 'Price is high — wait',       detail: "Today's price is above recent average" },
+        unknown: { label: 'Collecting data…',           detail: 'A few more days needed before we can judge price levels' },
+      },
+      formatDate: (iso) => {
+        const d = new Date(iso + 'T00:00:00');
+        return d.toLocaleDateString('en-AU', { weekday: 'short', month: 'short', day: 'numeric' });
+      },
+      formatDateTime: (iso) => new Date(iso).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' }),
+      todayHeader: () => new Date().toLocaleDateString('en-AU', { year: 'numeric', month: 'long', day: 'numeric' }),
+      currencyAUD: (n) => new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 }).format(n),
+      currencyCNY: (n) => '¥' + Math.round(n).toLocaleString('en-US'),
+    },
+  };
+
+  // English names for the carriers most likely to fly MEL <-> KMG.
+  // Data.json only carries the Chinese name + IATA code, so EN view needs this lookup.
+  const AIRLINE_EN = {
+    CA: 'Air China',           MU: 'China Eastern',     CZ: 'China Southern',
+    '3U': 'Sichuan Airlines',  MF: 'Xiamen Air',        HU: 'Hainan Airlines',
+    HX: 'Hong Kong Airlines',  CX: 'Cathay Pacific',    SQ: 'Singapore Airlines',
+    MH: 'Malaysia Airlines',   AK: 'AirAsia',           TR: 'Scoot',
+    QF: 'Qantas',              JQ: 'Jetstar',           VA: 'Virgin Australia',
+    TG: 'Thai Airways',        VN: 'Vietnam Airlines',
+  };
+  function airlineName(offer) {
+    if (currentLang === 'en') {
+      return AIRLINE_EN[offer.airline] || offer.airline_name_zh || offer.airline;
+    }
+    return offer.airline_name_zh || offer.airline;
+  }
+
+  let currentLang = initialLang;
+  let cachedData = null;
+
+  // ----------------------------------------------------------------
+  // Refresh link (auto-detects GitHub Pages repo URL)
+  // ----------------------------------------------------------------
+  (function setupRefreshLink() {
+    const el = document.getElementById('refresh-link');
+    const host = location.hostname;
+    const m = host.match(/^([^.]+)\.github\.io$/);
+    if (m) {
+      const user = m[1];
+      const repo = location.pathname.split('/').filter(Boolean)[0] || user + '.github.io';
+      el.href = `https://github.com/${user}/${repo}/actions/workflows/daily.yml`;
+    } else {
+      // Local preview or custom domain — point at a placeholder you can edit in your fork
+      el.href = 'https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/daily.yml';
+    }
+  })();
+
+  // ----------------------------------------------------------------
+  // Language switching
+  // ----------------------------------------------------------------
+  function setLang(lang) {
+    currentLang = lang;
+    document.body.dataset.lang = lang;
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch (_) {}
+
+    // Static elements with data-zh / data-en attributes
+    document.querySelectorAll('[data-zh]').forEach(el => {
+      const txt = el.getAttribute('data-' + lang);
+      if (txt != null) el.textContent = txt;
+    });
+
+    // Toggle button state
+    document.querySelectorAll('.lang-toggle button').forEach(b => {
+      b.classList.toggle('on', b.dataset.setLang === lang);
+    });
+
+    // Update dynamic content
+    document.getElementById('today-date').textContent = T[lang].todayHeader();
+    if (cachedData) render(cachedData);
+  }
+
+  document.querySelectorAll('.lang-toggle button').forEach(b => {
+    b.addEventListener('click', () => setLang(b.dataset.setLang));
+  });
+
+  setLang(initialLang);
+
+  // ----------------------------------------------------------------
+  // Data load
+  // ----------------------------------------------------------------
+  fetch('data.json?t=' + Date.now())
+    .then(r => { if (!r.ok) throw new Error('network'); return r.json(); })
+    .then(d => { cachedData = d; render(d); })
+    .catch(() => {
+      document.getElementById('content').innerHTML =
+        `<div class="error">${T[currentLang].noData}</div>`;
+    });
+
+  // ----------------------------------------------------------------
+  // Render
+  // ----------------------------------------------------------------
+  function fmtDuration(iso) {
+    if (!iso) return '';
+    const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?/);
+    if (!m) return '';
+    return T[currentLang].duration(m[1] || 0, m[2] || 0);
+  }
+  function stopsLabel(n) {
+    return n === 0 ? T[currentLang].direct : T[currentLang].stops(n);
+  }
+
+  function render(data) {
+    const t = T[currentLang];
+    if (!data.cheapest_today) {
+      document.getElementById('content').innerHTML =
+        `<div class="error">${t.noFlights}</div>`;
+      return;
+    }
+
+    const best = data.cheapest_today;
+    const v = data.verdict || { level: 'unknown', avg_30d: null };
+    const verdictText = t.verdicts[v.level] || t.verdicts.unknown;
+    const fx = data.aud_to_cny || 4.7;
+    const bestCny = Math.round(best.price_aud * fx);
+    const avgAud = v.avg_30d || null;
+    const avgCny = avgAud ? Math.round(avgAud * fx) : null;
+
+    const verdictHTML = `
+      <div class="verdict level-${v.level}">
+        <div class="tag">${t.verdictTag}</div>
+        <div class="label">${verdictText.label}</div>
+        <div class="detail">${verdictText.detail}</div>
+        <div class="price-block">
+          <div class="cell">
+            <div class="lbl">${t.todayLowest}</div>
+            <div class="val">${t.currencyAUD(best.price_aud)}</div>
+            <div class="sub">${t.approx(t.currencyCNY(bestCny))}</div>
+          </div>
+          <div class="cell">
+            <div class="lbl">${t.avg30}</div>
+            <div class="val">${avgAud ? t.currencyAUD(avgAud) : '—'}</div>
+            <div class="sub">${avgCny ? t.approx(t.currencyCNY(avgCny)) : t.noAvg}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const heroHTML = `
+      <section>
+        <div class="section-title">${t.cheapest}</div>
+        <div class="hero-flight">
+          <div class="meta">
+            <div class="route">${t.depart(t.formatDate(best.depart_date))}</div>
+            <div class="dates">${t.returnLine(t.formatDate(best.return_date), data.trip_length_days)}</div>
+            <div class="info">${airlineName(best)} · ${stopsLabel(best.stops_out)} · ${fmtDuration(best.duration_out)}</div>
+          </div>
+          <div class="big-price">
+            <div class="p">${t.currencyAUD(best.price_aud)}</div>
+            <div class="sub">${t.approx(t.currencyCNY(bestCny))}</div>
+          </div>
+        </div>
+      </section>
+    `;
+
+    const rows = (data.today_results || [])
+      .slice().sort((a, b) => a.price_aud - b.price_aud)
+      .map((o, i) => `
+        <div class="row ${i === 0 ? 'is-min' : ''}">
+          <div class="dt">${t.formatDate(o.depart_date)}</div>
+          <div class="ai">${airlineName(o)} · ${stopsLabel(o.stops_out)}</div>
+          <div class="pr">${t.currencyAUD(o.price_aud)}</div>
+        </div>
+      `).join('');
+
+    const listHTML = `
+      <section>
+        <div class="section-title">${t.allDates}</div>
+        <div class="date-list">${rows}</div>
+      </section>
+    `;
+
+    const chartHTML = data.history && data.history.length >= 2
+      ? `<section>
+           <div class="section-title">${t.trend}</div>
+           <div class="chart-box">${buildChart(data.history)}</div>
+         </section>`
+      : '';
+
+    document.getElementById('content').innerHTML = verdictHTML + heroHTML + listHTML + chartHTML;
+    document.getElementById('updated-at').textContent = t.lastUpdated(t.formatDateTime(data.last_updated));
+  }
+
+  function buildChart(history) {
+    const pts = history.slice(-30);
+    const W = 700, H = 180, P = 30;
+    const prices = pts.map(p => p.min_price_aud);
+    const min = Math.min(...prices), max = Math.max(...prices);
+    const range = Math.max(max - min, 1);
+    const xStep = (W - P * 2) / Math.max(pts.length - 1, 1);
+    const coords = pts.map((p, i) => {
+      const x = P + i * xStep;
+      const y = P + (H - P * 2) * (1 - (p.min_price_aud - min) / range);
+      return [x, y];
+    });
+    const line = coords.map((c, i) => (i === 0 ? 'M' : 'L') + c[0].toFixed(1) + ',' + c[1].toFixed(1)).join(' ');
+    const fill = line + ` L${coords[coords.length - 1][0].toFixed(1)},${H - P} L${coords[0][0].toFixed(1)},${H - P} Z`;
+    const fmt = d => `${d.getMonth() + 1}/${d.getDate()}`;
+    const first = new Date(pts[0].date + 'T00:00:00');
+    const last  = new Date(pts[pts.length - 1].date + 'T00:00:00');
+    return `
+      <svg class="trend" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <line class="axis" x1="${P}" x2="${W - P}" y1="${H - P}" y2="${H - P}"/>
+        <path class="fill" d="${fill}"/>
+        <path class="line" d="${line}"/>
+        <text x="${P}" y="${H - 10}" text-anchor="start">${fmt(first)}</text>
+        <text x="${W - P}" y="${H - 10}" text-anchor="end">${fmt(last)}</text>
+        <text x="${P}" y="${P - 8}" text-anchor="start">AUD $${Math.round(max)}</text>
+        <text x="${P}" y="${H - P + 16}" text-anchor="start" dy="-24" style="opacity:0.6">AUD $${Math.round(min)}</text>
+      </svg>
+    `;
+  }
+})();
+</script>
+</body>
+</html>

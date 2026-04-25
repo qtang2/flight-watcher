@@ -1,0 +1,17 @@
+{
+  "last_updated": "2026-04-22T00:00:00+00:00",
+  "origin": "MEL",
+  "destination": "KMG",
+  "currency": "AUD",
+  "aud_to_cny": 4.7,
+  "trip_length_days": 21,
+  "cheapest_today": null,
+  "today_results": [],
+  "verdict": {
+    "level": "unknown",
+    "label_zh": "数据还在收集中",
+    "detail_zh": "第一次运行完成后就能看到价格啦",
+    "avg_30d": null
+  },
+  "history": []
+}
